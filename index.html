@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Fuel Finder - Find the nearest fuel stations and get fuel delivered to your location.">
+  <meta name="author" content="Your Name">
+  <title>Fuel Finder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #E0F7FA;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      position: relative;
+    }
+
+    .website-name {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 24px;
+      font-weight: bold;
+      color: #003F6C;
+      text-transform: uppercase;
+    }
+
+    .container {
+      max-width: 600px;
+      padding: 20px;
+      background: #003F6C;
+      color: #FFFFFF;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    input,
+    select,
+    button {
+      margin-top: 10px;
+      width: calc(100% - 22px);
+      padding: 10px;
+      border: 1px solid #B0BEC5;
+      border-radius: 4px;
+    }
+
+    button {
+      background-color: #4FC3F7;
+      color: #FFFFFF;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #0288D1;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .navigation-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .link-button {
+      background-color: transparent;
+      color: #4FC3F7;
+      border: none;
+      cursor: pointer;
+    }
+
+    .link-button:hover {
+      text-decoration: underline;
+    }
+
+    p {
+      color: #FF5252;
+    }
+
+    #totalAmount {
+      font-weight: bold;
+    }
+
+    .bunk-list {
+      list-style-type: none;
+      padding: 0;
+    }
+
+    .bunk-item {
+      margin-bottom: 10px;
+      padding: 10px;
+      background: #0288D1;
+      border-radius: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="website-name">Fuel Finder</div>
+
+  <!-- Register Page -->
+  <div id="registerPage" class="container">
+    <h2>Register</h2>
+    <label for="name">Name:</label>
+    <input id="name" type="text" placeholder="Name" required>
+    <label for="email">Email:</label>
+    <input id="email" type="email" placeholder="Email" required>
+    <label for="password">Password:</label>
+    <input id="password" type="password" placeholder="Password" required>
+    <label for="phone">Phone:</label>
+    <input id="phone" type="number" placeholder="Phone" required>
+    <button onclick="registerUser()">Register</button>
+    <p id="registerMessage"></p>
+    <button class="link-button" onclick="already_login()">Already have an account? Login</button>
+  </div>
+
+  <!-- Login Page -->
+  <div id="loginPage" class="container hidden">
+    <h2>Login</h2>
+    <label for="login_email">Email:</label>
+    <input id="login_email" type="email" placeholder="Email" required>
+    <label for="login_password">Password:</label>
+    <input id="login_password" type="password" placeholder="Password" required>
+    <button onclick="success_login()">Login</button>
+    <p id="loginMessage"></p>
+    <div class="navigation-buttons">
+      <button onclick="login_registerPage()">Register</button>
+      <button onclick="login_goBack()">Back</button>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboardPage" class="container hidden">
+    <h2>Dashboard</h2>
+    <p id="welcomeUser">Welcome!</p>
+    <p id="location">Fetching location...</p>
+    <ul id="bunkList" class="bunk-list hidden"></ul>
+    <div class="navigation-buttons">
+      <button id="next_id" onclick="fetchLocation()">Next</button>
+      <button id="next_id1" onclick="fuelselectionpage()" style="display: none;">Submit</button>
+    </div>
+  </div>
+
+  <!-- Fuel Selection -->
+  <div id="fuelSelectionPage" class="container hidden">
+    <h2>Fuel Selection</h2>
+    <label for="fuelSelect">Fuel Type:</label>
+    <select id="fuelSelect" required></select>
+    <label for="quantity">Quantity:</label>
+    <input id="quantity" type="number" placeholder="Quantity" min="1" required>
+    <p id="totalAmount">Total Amount: 0</p>
+    <div class="navigation-buttons">
+      <button onclick="goToPayment()">Next</button>
+      <button onclick="fuelselectionpage_goBack()">Back</button>
+    </div>
+  </div>
+
+  <!-- Payment -->
+  <div id="paymentPage" class="container hidden">
+    <h2>Payment</h2>
+    <label for="paymentMethod">Payment Method:</label>
+    <select id="paymentMethod" onchange="handlePaymentMethodChange()" required>
+      <option value="" >Select Payment Method</option>
+      <option value="credit">Credit Card</option>
+      <option value="upi">UPI</option>
+    </select>
+    <div id="upiOptions" class="hidden" required>
+      <label for="upiMethod">UPI Method:</label>
+      <select id="upiMethod" required>
+        <option value="">Select UPI Method</option>
+        <option value="phonepay">PhonePe</option>
+        <option value="googlepay">Google Pay</option>
+        <option value="bharatpay">Bharat Pay</option>
+      </select>
+    </div>
+    <div class="navigation-buttons">
+      <button onclick="makePayment()">Pay</button>
+      <button onclick="payment_goBack()">Back</button>
+    </div>
+    <p id="paymentMessage"></p>
+  </div>
+      <!-- Order Success Page -->
+  <div id="orderSuccessPage" class="container hidden">
+    <h2>🎉 Order Successful</h2>
+    <p>Your fuel order has been placed successfully.</p>
+    <div class="navigation-buttons">
+      <button onclick="goToDashboard()">Back to Dashboard</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/8.3.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.3.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.3.1/firebase-database.js"></script>
+
+  <script>
+const firebaseConfig = {
+  apiKey: "AIzaSyBRtnkCCtyRqiWfJx244p0sjfgPhMlmU-A",
+  authDomain: "fuel-51b3c.firebaseapp.com",
+  databaseURL: "https://fuel-51b3c-default-rtdb.firebaseio.com",
+  projectId: "fuel-51b3c",
+  storageBucket: "fuel-51b3c.appspot.com",  
+  messagingSenderId: "570765375028",
+  appId: "1:570765375028:web:267ec9d19cc01f55a7bc61",
+  measurementId: "G-SGMWJ8ED8H"
+};
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const database = firebase.database();
+
+  function registerUser() {
+  const name = document.getElementById('name').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+
+  if (!name || !email || !password || !phone) {
+    alert('Please fill all fields.');
+    return;
+  }
+
+  auth.createUserWithEmailAndPassword(email, password)
+    .then(userCredential => {
+      //  store by user name (converted to lowercase for consistency)
+      const usernameKey = email.toLowerCase().replace(/\./g, ',');
+
+      database.ref('users/' + usernameKey).set({
+        name,
+        email,
+        phone,
+        uid: userCredential.user.uid // still store uid inside for reference
+      });
+
+      alert('Registration successful! Please login.');
+      document.getElementById('registerPage').style.display = 'none';
+      document.getElementById('loginPage').style.display = 'block';
+    })
+    .catch(error => {
+      alert(error.message);
+    });
+}
+    
+// Login User
+function success_login() {
+  const email = document.getElementById('login_email').value.trim();
+  const password = document.getElementById('login_password').value.trim();
+
+  auth.signInWithEmailAndPassword(email, password)
+    .then(userCredential => {
+      const safeEmail = email.replace(/\./g, ',');
+
+      database.ref('users/' + safeEmail).once('value').then(snapshot => {
+        const userData = snapshot.val();
+        if (userData) {
+          document.getElementById('welcomeUser').innerText = `Welcome, ${userData.name}!`;
+        } else {
+          document.getElementById('welcomeUser').innerText = 'Welcome!';
+        }
+      });
+
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('dashboardPage').style.display = 'block';
+    })
+    .catch(error => {
+      alert(error.message);
+    });
+}
+
+
+    // Navigation Helpers
+    function fuelselectionpage_goBack() {
+      document.getElementById('dashboardPage').style.display = 'block';
+      document.getElementById('fuelSelectionPage').style.display = 'none';
+    }
+    function payment_goBack() {
+      document.getElementById('paymentPage').style.display = 'none';
+      document.getElementById('fuelSelectionPage').style.display = 'block';
+    }
+    function login_goBack() {
+      document.getElementById('registerPage').style.display = 'block';
+      document.getElementById('loginPage').style.display = 'none';
+    }
+    function already_login() {
+      document.getElementById('registerPage').style.display = 'none';
+      document.getElementById('loginPage').style.display = 'block';
+    }
+    function login_registerPage() {
+      document.getElementById('registerPage').style.display = 'block';
+      document.getElementById('loginPage').style.display = 'none';
+    }
+
+    // Location + Bunks
+    let state = {
+      bunks: [
+        { name: 'Sri Vinayaka Petrol Bunk', address: 'Near kovvada' },
+        { name: 'Sri Sai Petrol Bunk', address: 'Near to Multiplex' },
+        { name: 'Reliance Petrol Bunk', address: 'Near the Railway Station' },
+      ]
+    };
+
+function fetchLocation() {
+  navigator.geolocation.getCurrentPosition((position) => {
+    const { latitude, longitude } = position.coords;
+
+    // show on screen
+    document.getElementById('location').innerText = `Latitude: ${latitude}, Longitude: ${longitude}`;
+
+    // store globally for order use
+    currentLocation = { latitude, longitude };
+
+    // also save in DB under current user
+    if (auth.currentUser) {
+      const safeEmail = auth.currentUser.email.replace(/\./g, ',');
+      database.ref('users/' + safeEmail + '/location').set({
+        latitude,
+        longitude
+      });
+    }
+
+    displayNearbyBunks();
+  }, () => {
+    document.getElementById('location').innerText = 'Location access denied.';
+  });
+
+  // show next button
+  document.getElementById('next_id').style.display = 'none';
+  document.getElementById('next_id1').style.display = 'block';
+}
+
+
+    function displayNearbyBunks() {
+      const bunkList = document.getElementById('bunkList');
+      bunkList.innerHTML = '';
+      state.bunks.forEach(bunk => {
+        const bunkItem = document.createElement('li');
+        bunkItem.classList.add('bunk-item');
+        bunkItem.innerHTML = `
+          <span>${bunk.name} - ${bunk.address}</span>
+          <button onclick="selectBunk('${bunk.name}')">Select</button>
+        `;
+        bunkList.appendChild(bunkItem);
+      });
+      bunkList.classList.remove('hidden');
+    }
+
+    function selectBunk(bunkName) {
+      alert(`Selected: ${bunkName}`);
+    }
+
+    // Fuel Selection
+    function fuelselectionpage() {
+      document.getElementById('fuelSelectionPage').style.display = 'block';
+      document.getElementById('dashboardPage').style.display = 'none';
+      fetchFuelOptions();
+    }
+
+    function fetchFuelOptions() {
+      document.getElementById('fuelSelect').innerHTML = `
+        <option value="petrol">Petrol</option>
+        <option value="diesel">Diesel</option>
+      `;
+    }
+
+function goToPayment() {
+  const fuel = document.getElementById('fuelSelect').value;
+  const quantity = parseInt(document.getElementById('quantity').value, 10);
+
+  if (!fuel || !quantity) {
+    alert("Please select fuel type and enter quantity.");
+    return;
+  }
+
+  const pricePerUnit = fuel === 'petrol' ? 100 : 90;
+  const totalAmount = quantity * pricePerUnit;
+
+  document.getElementById('totalAmount').innerText = `Total Amount: ${totalAmount}`;
+
+  // store in global order object
+  currentOrder = {
+    fuelType: fuel,
+    quantity: quantity,
+    pricePerUnit: pricePerUnit,
+    totalAmount: totalAmount
+  };
+
+  //  Save in DB under current user
+  if (auth.currentUser) {
+    const safeEmail = auth.currentUser.email.replace(/\./g, ',');
+    database.ref('users/' + safeEmail + '/OrderDetails').set(currentOrder);
+  }
+
+  // move to payment page
+  document.getElementById('fuelSelectionPage').style.display = 'none';
+  document.getElementById('paymentPage').style.display = 'block';
+}
+
+    // Payment
+    function handlePaymentMethodChange() {
+      const method = document.getElementById('paymentMethod').value;
+      document.getElementById('upiOptions').classList.toggle('hidden', method !== 'upi');
+    }
+
+
+    function makePayment() {
+  // Hide payment page
+  document.getElementById('paymentPage').style.display = 'none';
+  // Show success page
+  document.getElementById('orderSuccessPage').style.display = 'block';
+}
+function goToDashboard() {
+  document.getElementById('orderSuccessPage').style.display = 'none';
+  document.getElementById('loginPage').style.display = 'block';
+}
+
+  </script>
+</body>
+</html>
